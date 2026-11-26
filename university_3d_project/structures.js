@@ -16,21 +16,21 @@ export const materials = {
   screen: new THREE.MeshStandardMaterial({ color: 0x253b4a, roughness: .2, metalness: .15, emissive: 0x07121c }) // собственное свечение 
 };
 
-export function addBox(parent, w, h, d, material, x, y, z, opts = {}) { // Создает функцию для добав. прям.
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
-  mesh.position.set(x, y, z);
-  mesh.castShadow = opts.castShadow ?? true;
-  mesh.receiveShadow = opts.receiveShadow ?? true;
-  if (opts.name) mesh.name = opts.name;
-  parent.add(mesh);
-  return mesh;
+export function addBox(parent, w, h, d, material, x, y, z, opts = {}) { // Создаёт функцию для добавления прямоугольного объекта с заданными размерами и положением
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material); // Создаёт 3D-прямоугольник и задаёт ему материал
+  mesh.position.set(x, y, z); // Устанавливает объект в нужное место сцены
+  mesh.castShadow = opts.castShadow ?? true; // Включает отбрасывание тени от объекта
+  mesh.receiveShadow = opts.receiveShadow ?? true; // Разрешает объекту принимать тени от других предметов
+  if (opts.name) mesh.name = opts.name; // Присваивает объекту имя, если оно указано
+  parent.add(mesh); // Добавляет созданный объект в сцену или группу
+  return mesh; // Возвращает созданный объект, чтобы дальше с ним можно было работать
 }
 
-export function createFloor(parent, w, d, x = 0, z = 0) {
-  return addBox(parent, w, .12, d, materials.floor, x, -.06, z, { name: "Пол" });
+export function createFloor(parent, w, d, x = 0, z = 0) { // Создаёт функцию для построения пола с заданными размерами и координатами
+  return addBox(parent, w, .12, d, materials.floor, x, -.06, z, { name: "Пол" }); // Создаёт пол толщиной 0,12, задаёт ему материал пола и имя «Пол»
 }
-export function createCeiling(parent, w, d, h, x = 0, z = 0) {
-  return addBox(parent, w, .12, d, materials.ceiling, x, h, z, { name: "Потолок" });
+export function createCeiling(parent, w, d, h, x = 0, z = 0) { // Создаёт функцию для построения потолка с заданными размерами и координатами
+  return addBox(parent, w, .12, d, materials.ceiling, x, h, z, { name: "Потолок" }); // Создаёт потолок толщиной 0,12, задаёт ему материал потолка и имя «Потолок»
 }
 export function createWall(parent, w, h, d, x, y, z, rotation = 0) {
   const o = addBox(parent, w, h, d, materials.wall, x, y, z, { name: "Стена" });
