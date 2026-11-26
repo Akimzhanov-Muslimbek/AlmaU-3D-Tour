@@ -1,6 +1,6 @@
-import * as THREE from "three";
+import * as THREE from "three"; // Импортируем библиотеку Three.js для работы с 3D-графикой
 
-import {
+import { // Импортируем функции и материалы из модуля structures.js
   createTable,
   createChair,
   createComputer,
@@ -14,7 +14,7 @@ import {
    1. ЗАПУСК РЕДАКТОРА
    ========================================================= */
 
-export function installEditor({
+export function installEditor({ // Экспортируем функцию установки редактора, которая принимает объект с параметрами
   scene,
   camera,
   renderer,
@@ -26,12 +26,12 @@ export function installEditor({
      1.1. Список объектов, доступных для редактирования
      ------------------------------------------------------- */
 
-  const objects = [];
+  const objects = [];// Создаём массив для хранения объектов, которые можно редактировать
 
   // Находим в сцене объекты, отмеченные как редактируемые.
-  scene.traverse((object) => {
-    if (object.userData?.isEditable) {
-      objects.push(object);
+  scene.traverse((object) => {// Проходим по всем объектам в сцене
+    if (object.userData?.isEditable) {// Если объект имеет свойство isEditable в userData, то он доступен для редактирования
+      objects.push(object);// Добавляем объект в массив объектов, доступных для редактирования
     }
   });
 
@@ -40,16 +40,16 @@ export function installEditor({
      1.2. Инструменты для определения положения курсора
      ------------------------------------------------------- */
 
-  const raycaster = new THREE.Raycaster();
-  const pointer = new THREE.Vector2();
+  const raycaster = new THREE.Raycaster();// Создаём объект Raycaster для определения пересечения луча с объектами сцены
+  const pointer = new THREE.Vector2();// Создаём объект Vector2 для хранения координат курсора мыши в нормализованных координатах
 
   // Горизонтальная плоскость на уровне пола (Y = 0).
-  const plane = new THREE.Plane(
-    new THREE.Vector3(0, 1, 0),
+  const plane = new THREE.Plane(// Создаём плоскость, которая будет использоваться для определения положения курсора на уровне пола
+    new THREE.Vector3(0, 1, 0),// Вектор нормали плоскости, направленный вверх (ось Y)
     0
   );
 
-  const hitPoint = new THREE.Vector3();
+  const hitPoint = new THREE.Vector3();// Создаём объект Vector3 для хранения точки пересечения луча с плоскостью пола
 
 
   /* -------------------------------------------------------
@@ -67,11 +67,11 @@ export function installEditor({
      ========================================================= */
 
   // Показывает сообщение о текущем действии редактора.
-  function status(message, success = null) {
-    statusElement.textContent = message;
+  function status(message, success = null) {// Создаёт функцию для отображения сообщения о текущем действии редактора, принимает сообщение и необязательный параметр успеха
+    statusElement.textContent = message;// Устанавливает текстовое содержимое элемента статуса на переданное сообщение
 
-    statusElement.className =
-      success === true
+    statusElement.className =// Устанавливает класс элемента статуса в зависимости от значения success
+      success === true 
         ? "good"
         : success === false
           ? "bad"
@@ -80,19 +80,20 @@ export function installEditor({
 
 
   // Получаем все кнопки редактора из HTML.
-  const buttons = [
-    ...document.querySelectorAll("[data-edit]")
+  const buttons = [ // Создаём массив для хранения кнопок редактора
+    ...document.querySelectorAll("[data-edit]") // Находим все элементы с атрибутом data-edit и добавляем их в массив
   ];
 
 
   // Устанавливает режим и визуально выделяет соответствующую кнопку.
-  function setMode(newMode) {
-    mode = newMode;
+  function setMode(newMode) { // Создаёт функцию для установки режима редактора, принимает новый режим
+    if (mode === newMode) return; // Если текущий режим совпадает с новым, выходим из функции
+    mode = newMode;// Устанавливаем текущий режим на новый
 
-    buttons.forEach((button) => {
-      button.classList.toggle(
-        "active",
-        button.dataset.edit === newMode
+    buttons.forEach((button) => {// Проходим по всем кнопкам редактора
+      button.classList.toggle( // Переключаем класс "active" у кнопки в зависимости от того, соответствует ли её режим новому режиму
+        "active", 
+        button.dataset.edit === newMode 
       );
     });
   }
@@ -103,13 +104,13 @@ export function installEditor({
      ========================================================= */
 
   // Переводит положение мыши в точку на горизонтальной плоскости.
-  function point(event) {
-    const rect = renderer.domElement.getBoundingClientRect();
+  function point(event) { // Создаёт функцию для получения координат курсора мыши на горизонтальной плоскости, принимает событие мыши
+    const rect = renderer.domElement.getBoundingClientRect();// Получаем размеры и положение элемента рендерера относительно окна браузера
 
     // Нормализованные координаты мыши от -1 до +1.
-    pointer.set(
-      ((event.clientX - rect.left) / rect.width) * 2 - 1,
-      -((event.clientY - rect.top) / rect.height) * 2 + 1
+    pointer.set(// Устанавливаем координаты указателя в нормализованные координаты мыши от -1 до +1
+      ((event.clientX - rect.left) / rect.width) * 2 - 1,// Вычисляем нормализованную координату X курсора мыши
+      -((event.clientY - rect.top) / rect.height) * 2 + 1// Вычисляем нормализованную координату Y курсора мыши
     );
 
     // Направляем луч из камеры через положение курсора.
@@ -121,7 +122,7 @@ export function installEditor({
       hitPoint
     );
 
-    return intersection ? hitPoint.clone() : null;
+    return intersection ? hitPoint.clone() : null;// Если есть пересечение луча с плоскостью пола, возвращаем точку пересечения, иначе возвращаем null
   }
 
 
@@ -131,11 +132,11 @@ export function installEditor({
 
   // Поднимаемся по иерархии родителей до корневой редактируемой группы.
   function root(object) {
-    while (object && !object.userData.isEditable) {
-      object = object.parent;
+    while (object && !object.userData.isEditable) {// Пока объект существует и не является редактируемым, поднимаемся по иерархии родителей
+      object = object.parent;// Переходим к родительскому объекту
     }
 
-    return object || null;
+    return object || null;// Возвращаем найденный редактируемый объект или null, если не найден
   }
 
 
