@@ -1,8 +1,8 @@
 import * as THREE from "three";
 
 export const materials = {
-  wall: new THREE.MeshStandardMaterial({ color: 0xf0eee8, roughness: .85 }),
-  ceiling: new THREE.MeshStandardMaterial({ color: 0xf7f5f0, roughness: .9, side: THREE.DoubleSide }),
+  wall: new THREE.MeshStandardMaterial({ color: 0xf0eee8, roughness: .85 }),  
+  ceiling: new THREE.MeshStandardMaterial({ color: 0xf7f5f0, roughness: .9, side: THREE.DoubleSide }), // позволяет видеть стекло с обеих сторон
   floor: new THREE.MeshStandardMaterial({ color: 0xd7d0c3, roughness: .35 }),
   table: new THREE.MeshStandardMaterial({ color: 0xe7e5df, roughness: .45 }),
   frame: new THREE.MeshStandardMaterial({ color: 0x35414a, roughness: .55, metalness: .2 }),
@@ -11,12 +11,12 @@ export const materials = {
   white: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .45 }),
   black: new THREE.MeshStandardMaterial({ color: 0x15191d, roughness: .4 }),
   wood: new THREE.MeshStandardMaterial({ color: 0x805331, roughness: .65 }),
-  glass: new THREE.MeshPhysicalMaterial({ color: 0xb8d9e7, roughness: .12, metalness: .05, transparent: true, opacity: .32, transmission: .25 }),
+  glass: new THREE.MeshPhysicalMaterial({ color: 0xb8d9e7, roughness: .12, metalness: .05, transparent: true, opacity: .32, transmission: .25 }), // регулирует шероховатость, включает прозрачность, устанавливает степень прозрачности, пропускание света
   metal: new THREE.MeshStandardMaterial({ color: 0x444b50, roughness: .35, metalness: .65 }),
-  screen: new THREE.MeshStandardMaterial({ color: 0x253b4a, roughness: .2, metalness: .15, emissive: 0x07121c })
+  screen: new THREE.MeshStandardMaterial({ color: 0x253b4a, roughness: .2, metalness: .15, emissive: 0x07121c }) // собственное свечение 
 };
 
-export function addBox(parent, w, h, d, material, x, y, z, opts = {}) {
+export function addBox(parent, w, h, d, material, x, y, z, opts = {}) { // Создает функцию для добав. прям.
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
   mesh.position.set(x, y, z);
   mesh.castShadow = opts.castShadow ?? true;

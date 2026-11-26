@@ -1,8 +1,7 @@
 import * as THREE from 'three';
 import {addBox,materials,createFloor,createGridCeiling,createWindowWall,createFrostedGlassPanel,createGlassDoor,createTable,createChair,createCeilingLight,createWhiteboard,createWaterDispenser} from './structures.js';
 
-// А301: просторная учебная аудитория с длинным оконным фасадом,
-// рулонными жалюзи, мобильными столами и экраном на боковой стене.
+
 export function createRoom301(scene,x=-5.1,z=-1.0){
  const g=new THREE.Group();g.position.set(x,0,z);g.name='Кабинет А301';scene.add(g);
  const W=8.4,D=8.2,H=3.35;
@@ -16,12 +15,12 @@ export function createRoom301(scene,x=-5.1,z=-1.0){
  // Оконная стена почти на всю ширину: чёрно-серые импосты и верхние жалюзи.
  const glass=new THREE.MeshPhysicalMaterial({color:0x8db7ca,transparent:true,opacity:.28,roughness:.12,metalness:.08});
  addBox(g,W-.25,2.35,.07,glass,0,2.02,D/2-.09,{castShadow:false,name:'Панорамные окна'});
-//  const mullion=materials.frame;
-//  for(let xx=-W/2+.2;xx<=W/2;xx+=1.65)addBox(g,.055,2.45,.10,mullion,xx,2.02,D/2-.04,{castShadow:false});
-//  addBox(g,W-.2,.06,.10,mullion,0,2.02,D/2-.04,{castShadow:false});
-//  addBox(g,W-.2,.055,.10,mullion,0,.86,D/2-.04,{castShadow:false});
+ const mullion=materials.frame;
+ for(let xx=-W/2+.2;xx<=W/2;xx+=1.65)addBox(g,.055,2.45,.10,mullion,xx,2.02,D/2-.04,{castShadow:false});
+ addBox(g,W-.2,.06,.10,mullion,0,2.02,D/2-.04,{castShadow:false});
+ addBox(g,W-.2,.055,.10,mullion,0,.86,D/2-.04,{castShadow:false});
  const blind=new THREE.MeshStandardMaterial({color:0xe4e1d8,roughness:.95});
- for(let i=0;i<5;i++)addBox(g,1.55,.95,.035,blind,-3.3+i*1.65,2.82,D/2-.015,{castShadow:false});
+ for(let i=0;i<5;i++)addBox(g,1.55,.95,.035,blind,-3.3+i*1.65,2.82,D/2-.015,{castShadow:false});9
  // Стеклянная перегородка к коридору и входная дверь с матовым геометрическим рисунком.
  createFrostedGlassPanel(g,3.3,3.05,-1.75,1.62,-D/2+.08,0);
  createFrostedGlassPanel(g,2.1,3.05,2.65,1.62,-D/2+.08,0);

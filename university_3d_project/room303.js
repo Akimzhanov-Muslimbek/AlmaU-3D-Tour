@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {addBox,materials,createGridCeiling,createFrostedGlassPanel,createGlassDoor,createTable,createChair,createWhiteboard,createWaterDispenser} from './structures.js';
 
 // А303: отдельная комната, с собственным расположением мебели.
-// Визуальные признаки по фото: оконный фасад с жалюзи, серые стеклянные
+// Визуальные признаки: оконный фасад с жалюзи, серые стеклянные
 // перегородки, светлые стены, коричневое покрытие и потолок Armstrong.
 export function createRoom303(scene,x=5.1,z=-1.0){
  const g=new THREE.Group();g.position.set(x,0,z);g.name='Кабинет А303';scene.add(g);
