@@ -32,160 +32,162 @@ export function createFloor(parent, w, d, x = 0, z = 0) { // Создаёт фу
 export function createCeiling(parent, w, d, h, x = 0, z = 0) { // Создаёт функцию для построения потолка с заданными размерами и координатами
   return addBox(parent, w, .12, d, materials.ceiling, x, h, z, { name: "Потолок" }); // Создаёт потолок толщиной 0,12, задаёт ему материал потолка и имя «Потолок»
 }
-export function createWall(parent, w, h, d, x, y, z, rotation = 0) {
-  const o = addBox(parent, w, h, d, materials.wall, x, y, z, { name: "Стена" });
-  o.rotation.y = rotation;
-  return o;
+export function createWall(parent, w, h, d, x, y, z, rotation = 0) { // Создаёт функцию для построения стены с заданными размерами, координатами и углом поворота
+  const o = addBox(parent, w, h, d, materials.wall, x, y, z, { name: "Стена" }); // Создаёт стену толщиной d, задаёт ей материал стены и имя «Стена»
+  o.rotation.y = rotation; // Устанавливает угол поворота стены вокруг оси Y
+  return o; // Возвращает созданную стену, чтобы дальше с ней можно было работать
 }
-export function createGlassPanel(parent, w, h, d, x, y, z, rotation = 0) {
-  const g = new THREE.Group();
-  addBox(g, w, h, d, materials.glass, 0, 0, 0, { name: "Стеклянная панель", castShadow: false });
-  const frame = materials.frame;
-  addBox(g, .045, h, d + .025, frame, -w/2, 0, 0);
-  addBox(g, .045, h, d + .025, frame, w/2, 0, 0);
-  addBox(g, w, .045, d + .025, frame, 0, -h/2, 0);
-  addBox(g, w, .045, d + .025, frame, 0, h/2, 0);
-  g.position.set(x, y, z); g.rotation.y = rotation; parent.add(g);
-  g.userData.structureType = "glass";
-  return g;
+export function createGlassPanel(parent, w, h, d, x, y, z, rotation = 0) {// Создаёт функцию для построения стеклянной панели с заданными размерами, координатами и углом поворота
+  const g = new THREE.Group();// Создаёт группу объектов, чтобы объединить стеклянную панель и её рамку
+  addBox(g, w, h, d, materials.glass, 0, 0, 0, { name: "Стеклянная панель", castShadow: false });// Создаёт стеклянную панель толщиной d, задаёт ей материал стекла и имя «Стеклянная панель», отключает отбрасывание тени
+  const frame = materials.frame;// Задаёт материал рамки для стеклянной панели 
+  addBox(g, .045, h, d + .025, frame, -w/2, 0, 0); // Создаёт левую рамку толщиной 0,045, высотой h и глубиной d + 0,025, задаёт ей материал рамки и позицию слева от панели
+  addBox(g, .045, h, d + .025, frame, w/2, 0, 0); // Создаёт правую рамку толщиной 0,045, высотой h и глубиной d + 0,025, задаёт ей материал рамки и позицию справа от панели
+  addBox(g, w, .045, d + .025, frame, 0, -h/2, 0); // Создаёт нижнюю рамку толщиной 0,045, шириной w и глубиной d + 0,025, задаёт ей материал рамки и позицию снизу от панели
+  addBox(g, w, .045, d + .025, frame, 0, h/2, 0); // Создаёт верхнюю рамку толщиной 0,045, шириной w и глубиной d + 0,025, задаёт ей материал рамки и позицию сверху от панели
+  g.position.set(x, y, z); g.rotation.y = rotation; parent.add(g); // Устанавливает позицию и угол поворота группы объектов, добавляет её в родительский объект
+  g.userData.structureType = "glass"; // Добавляет пользовательские данные к группе объектов, чтобы указать, что это стеклянная панель
+  return g; // Возвращает созданную группу объектов, чтобы дальше с ней можно было работать
 }
-export function createWindowWall(parent, width, height, x, y, z, rotation = 0, withBlinds = true) {
-  const g = new THREE.Group();
-  addBox(g, width, height, .055, materials.glass, 0, 0, 0, { castShadow: false, name: "Окно" });
-  const frame = materials.white;
-  for (const xx of [-width/2, width/2]) addBox(g, .07, height + .08, .09, frame, xx, 0, 0);
-  for (const yy of [-height/2, height/2]) addBox(g, width, .07, .09, frame, 0, yy, 0);
-  const count = Math.max(5, Math.floor(width / 1.15));
-  for (let i=1;i<count;i++) addBox(g, .035, height, .07, frame, -width/2 + width*i/count, 0, 0);
-  if (withBlinds) {
-    for (let yy=-height/2+.12; yy<height/2; yy+=.13)
-      addBox(g, width-.12, .025, .10, materials.blind, 0, yy, .09, { castShadow: false });
-  }
-  g.position.set(x,y,z); g.rotation.y=rotation; parent.add(g);
-  g.userData.structureType = "window-wall";
-  return g;
+export function createWindowWall(parent, width, height, x, y, z, rotation = 0, withBlinds = true) { // Создаёт функцию для построения стены с окном с заданными размерами, координатами, углом поворота и наличием жалюзи
+  const g = new THREE.Group(); // Создаёт группу объектов, чтобы объединить окно и его рамку
+  addBox(g, width, height, .055, materials.glass, 0, 0, 0, { castShadow: false, name: "Окно" }); // Создаёт стеклянное окно толщиной 0,055, задаёт ему материал стекла и имя «Окно», отключает отбрасывание тени
+  const frame = materials.white; // Задаёт материал рамки для окна
+  for (const xx of [-width/2, width/2]) addBox(g, .07, height + .08, .09, frame, xx, 0, 0); // Создаёт боковые рамки толщиной 0,07, высотой height + 0,08 и глубиной 0,09, задаёт им материал рамки и позицию слева и справа от окна
+  for (const yy of [-height/2, height/2]) addBox(g, width, .07, .09, frame, 0, yy, 0); // Создаёт верхнюю и нижнюю рамки толщиной 0,07, шириной width и глубиной 0,09, задаёт им материал рамки и позицию сверху и снизу от окна
+  const count = Math.max(5, Math.floor(width / 1.15)); // Вычисляет количество вертикальных перегородок в окне, чтобы они были примерно каждые 1,15 метра, но не меньше 5
+  for (let i=1;i<count;i++) addBox(g, .035, height, .07, frame, -width/2 + width*i/count, 0, 0); // Создаёт вертикальные перегородки толщиной 0,035, высотой height и глубиной 0,07, задаёт им материал рамки и позицию между боковыми рамками окна
+  if (withBlinds) { // Если указано, что нужно добавить жалюзи, то создаёт их
+    for (let yy=-height/2+.12; yy<height/2; yy+=.13) // Создаёт горизонтальные жалюзи толщиной 0,025, шириной width - 0,12 и глубиной 0,10, задаёт им материал жалюзи и позицию между верхней и нижней рамками окна
+      addBox(g, width-.12, .025, .10, materials.blind, 0, yy, .09, { castShadow: false }); // Отключает отбрасывание тени для жалюзи, чтобы они не создавали лишние тени на стене
+  } 
+  g.position.set(x,y,z); g.rotation.y=rotation; parent.add(g); // Устанавливает позицию и угол поворота группы объектов, добавляет её в родительский объект
+  g.userData.structureType = "window-wall"; // Добавляет пользовательские данные к группе объектов, чтобы указать, что это стена с окном
+  return g; // Возвращает созданную группу объектов, чтобы дальше с ней можно было работать
 }
-export function createGlassDoor(parent, x, y, z, rotation = 0, label = "") {
-  const g = new THREE.Group();
-  const w=1.25, h=2.75;
-  addBox(g, .055, h, w, materials.glass, 0, h/2, 0, { name: "Стеклянное дверное полотно" });
-  for (const xx of [-.04,.04]) addBox(g, .025, h, .035, materials.frame, xx, h/2, -w/2+.04);
-  for (const yy of [.04,h-.04]) addBox(g, .12,.035,w,materials.frame,0,yy,0);
-  addBox(g,.035,.18,.035,materials.metal,.06,1.05,w/2-.18);
-  if(label) addTextLabel(g,label,0,1.65,.045,.32);
-  g.position.set(x,y,z);g.rotation.y=rotation;parent.add(g);
-  g.userData.structureType="glass-door";
-  return g;
+export function createGlassDoor(parent, x, y, z, rotation = 0, label = "") { // Создаёт функцию для построения стеклянной двери с заданными координатами, углом поворота и текстовой меткой
+  const g = new THREE.Group(); // Создаёт группу объектов, чтобы объединить стеклянную дверь и её рамку
+  const w=1.25, h=2.75; // Задаёт ширину и высоту двери
+  addBox(g, .055, h, w, materials.glass, 0, h/2, 0, { name: "Стеклянное дверное полотно" }); // Создаёт стеклянное дверное полотно толщиной 0,055, задаёт ему материал стекла и имя «Стеклянное дверное полотно», позицию по центру двери
+  for (const xx of [-.04,.04]) addBox(g, .025, h, .035, materials.frame, xx, h/2, -w/2+.04); // Создаёт боковые рамки толщиной 0,025, высотой h и глубиной 0,035, задаёт им материал рамки и позицию слева и справа от дверного полотна
+  for (const yy of [.04,h-.04]) addBox(g, .12,.035,w,materials.frame,0,yy,0); // Создаёт верхнюю и нижнюю рамки толщиной 0,12, высотой 0,035 и шириной w, задаёт им материал рамки и позицию сверху и снизу от дверного полотна
+  addBox(g,.035,.18,.035,materials.metal,.06,1.05,w/2-.18); // Создаёт дверную ручку толщиной 0,035, высотой 0,18 и глубиной 0,035, задаёт ей материал металла и позицию справа от дверного полотна
+  if(label) addTextLabel(g,label,0,1.65,.045,.32);// Если указана текстовая метка, создаёт её с помощью функции addTextLabel, задаёт позицию и размер
+  g.position.set(x,y,z);g.rotation.y=rotation;parent.add(g);// Устанавливает позицию и угол поворота группы объектов, добавляет её в родительский объект
+  g.userData.structureType="glass-door";// Добавляет пользовательские данные к группе объектов, чтобы указать, что это стеклянная дверь
+  return g;// Возвращает созданную группу объектов, чтобы дальше с ней можно было работать
 }
-export function createWoodDoor(parent, x, y, z, rotation = 0, label = "422") {
-  const g = new THREE.Group(), w=1.15, h=2.35;
-  addBox(g,.09,h,w,materials.wood,0,h/2,0,{name:"Деревянная дверь"});
+export function createWoodDoor(parent, x, y, z, rotation = 0, label = "422") {//  Создаёт функцию для построения деревянной двери с заданными координатами, углом поворота и текстовой меткой
+  const g = new THREE.Group(), w=1.15, h=2.35;// Задаёт ширину и высоту двери
+  addBox(g,.09,h,w,materials.wood,0,h/2,0,{name:"Деревянная дверь"});// Создаёт деревянное дверное полотно толщиной 0,09, задаёт ему материал дерева и имя «Деревянная дверь», позицию по центру двери
   // Дверь намеренно глухая: никаких стеклянных вставок.
-  addBox(g,.025,h-.28,w-.22, new THREE.MeshStandardMaterial({color:0x93653e,roughness:.7}), .055,h/2,0);
-  addBox(g,.035,.16,.035,materials.metal,.11,1.02,w/2-.14);
-  addTextLabel(g,label,0,1.8,.07,.34);
-  g.position.set(x,y,z);g.rotation.y=rotation;parent.add(g);
-  g.userData.structureType="wood-door";
+  addBox(g,.025,h-.28,w-.22, new THREE.MeshStandardMaterial({color:0x93653e,roughness:.7}), .055,h/2,0);// Создаёт декоративную вставку толщиной 0,025, высотой h - 0,28 и шириной w - 0,22, задаёт ей материал с цветом 0x93653e и шероховатостью 0,7, позицию справа от дверного полотна
+  addBox(g,.035,.16,.035,materials.metal,.11,1.02,w/2-.14);// Создаёт дверную ручку толщиной 0,035, высотой 0,16 и глубиной 0,035, задаёт ей материал металла и позицию справа от дверного полотна
+  addTextLabel(g,label,0,1.8,.07,.34);// Если указана текстовая метка, создаёт её с помощью функции addTextLabel, задаёт позицию и размер
+  g.position.set(x,y,z);g.rotation.y=rotation;parent.add(g);// Устанавливает позицию и угол поворота группы объектов, добавляет её в родительский объект
+  g.userData.structureType="wood-door";// Добавляет пользовательские данные к группе объектов, чтобы указать, что это деревянная дверь
   return g;
 }
-export function addTextLabel(parent, text, x, y, z, size=.3) {
-  const canvas=document.createElement("canvas");canvas.width=512;canvas.height=256;
-  const ctx=canvas.getContext("2d");ctx.clearRect(0,0,512,256);
-  ctx.fillStyle="#ffffff";ctx.font="bold 150px Arial";ctx.textAlign="center";ctx.textBaseline="middle";
-  ctx.shadowColor="#000000";ctx.shadowBlur=8;ctx.fillText(text,256,130);
-  const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
-  const m=new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide,depthWrite:false});
-  const plane=new THREE.Mesh(new THREE.PlaneGeometry(size,size*.5),m);
-  plane.position.set(x,y,z);parent.add(plane);return plane;
+export function addTextLabel(parent, text, x, y, z, size=.3) {// Создаёт функцию для добавления текстовой метки с заданным текстом, координатами и размером
+  const canvas=document.createElement("canvas");canvas.width=512;canvas.height=256;// Создаёт HTML-канвас для рисования текста, задаёт его ширину и высоту
+  const ctx=canvas.getContext("2d");ctx.clearRect(0,0,512,256);// Получает контекст рисования 2D и очищает его
+  ctx.fillStyle="#ffffff";ctx.font="bold 150px Arial";ctx.textAlign="center";ctx.textBaseline="middle";// Задаёт цвет текста белым, шрифт Arial жирным размером 150px, выравнивание текста по центру и по середине
+  ctx.shadowColor="#000000";ctx.shadowBlur=8;ctx.fillText(text,256,130);// Задаёт цвет тени текста черным, размытость тени 8px и рисует текст на канвасе в центре
+  const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;// Создаёт текстуру из канваса и задаёт цветовое пространство sRGB
+  const m=new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide,depthWrite:false});// Создаёт материал для текста с текстурой, прозрачностью, отображением с обеих сторон и отключением записи глубины
+  const plane=new THREE.Mesh(new THREE.PlaneGeometry(size,size*.5),m);// Создаёт плоскость с геометрией размером size на size*0.5 и материалом текста
+  plane.position.set(x,y,z);parent.add(plane);return plane;// Устанавливает позицию плоскости и добавляет её в родительский объект, возвращает созданную плоскость
 }
-export function createTable(parent, x=0, z=0, w=1.8, d=.72) {
-  const g=new THREE.Group(), top=.76;
-  addBox(g,w,.07,d,materials.table,0,top,0,{name:"Столешница"});
-  for(const sx of [-1,1])for(const sz of [-1,1])
-    addBox(g,.055,top-.035,.055,materials.frame,sx*(w/2-.09),(top-.035)/2,sz*(d/2-.09));
-  addBox(g,w-.18,.045,.045,materials.frame,0,.57,0);
-  g.position.set(x,0,z); parent.add(g); registerEditable(g,"table",w,d);return g;
+export function createTable(parent, x=0, z=0, w=1.8, d=.72) { // Создаёт функцию для построения стола с заданными координатами, шириной и глубиной
+  const g=new THREE.Group(), top=.76;// Создаёт группу объектов для стола и задаёт высоту столешницы
+  addBox(g,w,.07,d,materials.table,0,top,0,{name:"Столешница"});// Создаёт столешницу толщиной 0,07, шириной w и глубиной d, задаёт ей материал стола и имя «Столешница», позицию по центру стола
+  for(const sx of [-1,1])for(const sz of [-1,1])// Создаёт четыре ножки стола толщиной 0,055, высотой top - 0,035 и глубиной 0,055, задаёт им материал рамки и позицию в углах стола
+    addBox(g,.055,top-.035,.055,materials.frame,sx*(w/2-.09),(top-.035)/2,sz*(d/2-.09));// Задаёт позицию ножек стола в углах столешницы
+  addBox(g,w-.18,.045,.045,materials.frame,0,.57,0);// Создаёт поперечную балку толщиной 0,045, шириной w - 0,18 и глубиной 0,045, задаёт ей материал рамки и позицию под столешницей
+  g.position.set(x,0,z); parent.add(g); registerEditable(g,"table",w,d);return g; // Устанавливает позицию группы объектов стола, добавляет её в родительский объект, регистрирует стол как редактируемый объект с типом «table» и размерами w и d, возвращает созданную группу объектов
 }
-export function createChair(parent,x=0,z=0,rotation=0) {
-  const g=new THREE.Group();
-  addBox(g,.43,.075,.42,materials.chair,0,.48,.02);
-  const back=addBox(g,.43,.48,.075,materials.chair,0,.73,-.16);back.rotation.x=-.08;
-  for(const sx of [-1,1]){
-    addBox(g,.035,.47,.035,materials.metal,sx*.16,.245,.13);
-    addBox(g,.035,.47,.035,materials.metal,sx*.16,.245,-.13);
-    addBox(g,.035,.035,.31,materials.metal,sx*.16,.06,0);
+export function createChair(parent,x=0,z=0,rotation=0) { // Создаёт функцию для построения стула с заданными координатами и углом поворота
+  const g=new THREE.Group(); // Создаёт группу объектов для стула
+  addBox(g,.43,.075,.42,materials.chair,0,.48,.02);// Создаёт сиденье стула толщиной 0,075, шириной 0,43 и глубиной 0,42, задаёт ему материал стула и позицию по центру стула
+  for(const sx of [-1,1])for(const sz of [-1,1])// Создаёт четыре ножки стула толщиной 0,035, высотой 0,47 и глубиной 0,035, задаёт им материал рамки и позицию в углах сиденья
+    addBox(g,.035,.47,.035,materials.metal,sx*.18,.235,sz*.18); // Задаёт позицию ножек стула в углах сиденья
+  const back=addBox(g,.43,.48,.075,materials.chair,0,.73,-.16);back.rotation.x=-.08;// Создаёт спинку стула толщиной 0,075, шириной 0,43 и высотой 0,48, задаёт ей материал стула и позицию по центру стула, поворачивает её немного назад
+  for(const sx of [-1,1]){// Создаёт две боковые опоры спинки стула толщиной 0,035, высотой 0,47 и глубиной 0,035, задаёт им материал рамки и позицию по бокам спинки
+    addBox(g,.035,.47,.035,materials.metal,sx*.16,.245,.13);// Задаёт позицию боковых опор спинки стула по бокам спинки
+    addBox(g,.035,.47,.035,materials.metal,sx*.16,.245,-.13);// Задаёт позицию боковых опор спинки стула по бокам спинки
+    addBox(g,.035,.035,.31,materials.metal,sx*.16,.06,0);// Создаёт горизонтальную перекладину между боковыми опорами спинки стула толщиной 0,035, шириной 0,31 и глубиной 0,035, задаёт ей материал рамки и позицию по центру спинки
   }
-  g.position.set(x,0,z);g.rotation.y=rotation;parent.add(g);registerEditable(g,"chair",.48,.48);return g;
+  g.position.set(x,0,z);g.rotation.y=rotation;parent.add(g);registerEditable(g,"chair",.48,.48);return g;// Устанавливает позицию группы объектов стула, поворачивает её на заданный угол, добавляет её в родительский объект, регистрирует стул как редактируемый объект с типом «chair» и размерами 0,48 и 0,48, возвращает созданную группу объектов
 }
-export function createComputer(parent,x=0,y=.82,z=0) {
-  const g=new THREE.Group();
-  addBox(g,.48,.32,.035,materials.black,0,.28,0);
-  addBox(g,.445,.27,.012,materials.screen,0,.285,.022);
-  addBox(g,.07,.13,.07,materials.frame,0,.075,0);
-  addBox(g,.25,.025,.16,materials.frame,0,.012,.02);
-  addBox(g,.34,.025,.13,materials.white,0,.035,.25);
-  g.position.set(x,y,z);parent.add(g);registerEditable(g,"computer",.55,.48);return g;
+export function createComputer(parent,x=0,y=.82,z=0) {// Создаёт функцию для построения компьютера с заданными координатами
+  const g=new THREE.Group();// Создаёт группу объектов для компьютера
+  addBox(g,.48,.32,.035,materials.black,0,.28,0);// Создаёт корпус компьютера толщиной 0,035, шириной 0,48 и высотой 0,32, задаёт ему материал черного цвета и позицию по центру компьютера
+  addBox(g,.445,.27,.012,materials.screen,0,.285,.022);// Создаёт экран компьютера толщиной 0,012, шириной 0,445 и высотой 0,27, задаёт ему материал экрана и позицию по центру компьютера
+  addBox(g,.07,.13,.07,materials.frame,0,.075,0);// Создаёт подставку компьютера толщиной 0,07, шириной 0,13 и глубиной 0,07, задаёт ей материал рамки и позицию по центру компьютера
+  addBox(g,.25,.025,.16,materials.frame,0,.012,.02);// Создаёт клавиатуру компьютера толщиной 0,025, шириной 0,25 и глубиной 0,16, задаёт ей материал рамки и позицию по центру компьютера
+  addBox(g,.34,.025,.13,materials.white,0,.035,.25);// Создаёт мышь компьютера толщиной 0,025, шириной 0,34 и глубиной 0,13, задаёт ей материал белого цвета и позицию по центру компьютера
+  g.position.set(x,y,z);parent.add(g);registerEditable(g,"computer",.55,.48);return g;// Устанавливает позицию группы объектов компьютера, добавляет её в родительский объект, регистрирует компьютер как редактируемый объект с типом «computer» и размерами 0,55 и 0,48, возвращает созданную группу объектов
 }
-export function createCeilingLight(parent,x,y,z) {
-  const g=new THREE.Group();
-  addBox(g,1.0,.055,.32,materials.white,0,0,0,{name:"Светильник"});
-  const light=new THREE.PointLight(0xfff4dc,.45,4);light.position.set(0,-.15,0);g.add(light);
-  g.position.set(x,y,z);parent.add(g);registerEditable(g,"light",1,.38);return g;
+export function createCeilingLight(parent,x,y,z) {// Создаёт функцию для построения потолочного светильника с заданными координатами
+  const g=new THREE.Group();// Создаёт группу объектов для светильника
+  addBox(g,1.0,.055,.32,materials.white,0,0,0,{name:"Светильник"});// Создаёт корпус светильника толщиной 0,055, шириной 1,0 и глубиной 0,32, задаёт ему материал белого цвета и имя «Светильник», позицию по центру светильника
+  const light=new THREE.PointLight(0xfff4dc,.45,4);light.position.set(0,-.15,0);g.add(light);// Создаёт точечный светильник с цветом 0xfff4dc, интенсивностью 0,45 и радиусом 4, задаёт ему позицию ниже корпуса светильника и добавляет его в группу объектов
+  g.position.set(x,y,z);parent.add(g);registerEditable(g,"light",1,.38);return g;// Устанавливает позицию группы объектов светильника, добавляет её в родительский объект, регистрирует светильник как редактируемый объект с типом «light» и размерами 1 и 0,38, возвращает созданную группу объектов
 }
-export function createWhiteboard(parent,x,y,z,rotation=0) {
-  const g=new THREE.Group();
-  addBox(g,2.8,1.05,.07,materials.frame,0,0,0);
-  addBox(g,2.68,.94,.025,materials.white,0,0,.045);
-  g.position.set(x,y,z);g.rotation.y=rotation;parent.add(g);registerEditable(g,"board",2.8,.12);return g;
+export function createWhiteboard(parent,x,y,z,rotation=0) {// Создаёт функцию для построения белой доски с заданными координатами и углом поворота
+  const g=new THREE.Group();// Создаёт группу объектов для белой доски
+  addBox(g,2.8,1.05,.07,materials.frame,0,0,0); // Создаёт рамку белой доски толщиной 0,07, шириной 2,8 и высотой 1,05, задаёт ей материал рамки и позицию по центру доски
+  addBox(g,2.68,.94,.025,materials.white,0,0,.045);// Создаёт поверхность белой доски толщиной 0,025, шириной 2,68 и высотой 0,94, задаёт ей материал белого цвета и позицию по центру доски
+g.position.set(x,y,z);g.rotation.y=rotation;parent.add(g);registerEditable(g,"board",2.8,.12);return g;// Устанавливает позицию и угол поворота группы объектов белой доски, добавляет её в родительский объект, регистрирует доску как редактируемый объект с типом «board» и размерами 2,8 и 0,12, возвращает созданную группу объектов
 }
-export function createRadiator(parent,x,y,z,length=1.5,rotation=0) {
-  const g=new THREE.Group();addBox(g,length,.48,.18,materials.white,0,0,0);
-  for(let i=0;i<Math.floor(length/.12);i++)addBox(g,.025,.39,.19,materials.floor,(i-(Math.floor(length/.12)-1)/2)*.12,0,0);
-  g.position.set(x,y,z);g.rotation.y=rotation;parent.add(g);return g;
+export function createRadiator(parent,x,y,z,length=1.5,rotation=0) {// Создаёт функцию для построения радиатора с заданными координатами, длиной и углом поворота
+  const g=new THREE.Group();addBox(g,length,.48,.18,materials.white,0,0,0);// Создаёт корпус радиатора толщиной 0,18, шириной length и высотой 0,48, задаёт ему материал белого цвета и позицию по центру радиатора
+  for(let i=0;i<Math.floor(length/.12);i++)addBox(g,.025,.39,.19,materials.floor,(i-(Math.floor(length/.12)-1)/2)*.12,0,0);// Создаёт ребра радиатора толщиной 0,025, шириной 0,39 и глубиной 0,19, задаёт им материал пола и позицию вдоль корпуса радиатора с шагом 0,12
+  g.position.set(x,y,z);g.rotation.y=rotation;parent.add(g);return g;// Устанавливает позицию и угол поворота группы объектов радиатора, добавляет её в родительский объект, возвращает созданную группу объектов
 }
-export function registerEditable(group,type,width,depth) {
-  group.userData.isEditable=true;group.userData.type=type;
-  group.userData.width=width;group.userData.depth=depth;
-  group.userData.id=`${type}_${Math.random().toString(36).slice(2,9)}`;
-  return group;
+export function registerEditable(group,type,width,depth) {// Создаёт функцию для регистрации редактируемого объекта с заданным типом, шириной и глубиной
+  group.userData.isEditable=true;group.userData.type=type;// Добавляет пользовательские данные к группе объектов, чтобы указать, что это редактируемый объект с типом type
+  group.userData.width=width;group.userData.depth=depth;// Добавляет пользовательские данные к группе объектов, чтобы указать её ширину и глубину
+  group.userData.id=`${type}_${Math.random().toString(36).slice(2,9)}`;// Добавляет пользовательские данные к группе объектов, чтобы указать её уникальный идентификатор, состоящий из типа и случайной строки
+  return group;// Возвращает группу объектов, чтобы дальше с ней можно было работать
 }
 
 // Подвесной кассетный потолок: сетка профилей и отдельные световые панели.
-export function createGridCeiling(parent,width,length,height,lightPositions=[]) {
-  const g=new THREE.Group();
-  const tile=new THREE.MeshStandardMaterial({color:0xf0f0ec,roughness:.9,side:THREE.DoubleSide});
-  const rail=new THREE.MeshStandardMaterial({color:0xb7b8b5,roughness:.65,metalness:.18});
-  addBox(g,width,.10,length,materials.ceiling,0,height,0,{name:"Подвесной потолок"});
-  for(let x=-width/2;x<=width/2+.001;x+=.6)addBox(g,.018,.025,length,rail,x,height-.045,0,{castShadow:false});
-  for(let z=-length/2;z<=length/2+.001;z+=.6)addBox(g,width,.025,.018,rail,0,height-.045,z,{castShadow:false});
+export function createGridCeiling(parent,width,length,height,lightPositions=[]) {// Создаёт функцию для построения подвесного кассетного потолка с заданными размерами, высотой и позициями светильников
+  const g=new THREE.Group();// Создаёт группу объектов для потолка
+  const tile=new THREE.MeshStandardMaterial({color:0xf0f0ec,roughness:.9,side:THREE.DoubleSide});// Создаёт материал для белых кассет между профилями с цветом 0xf0f0ec, шероховатостью 0,9 и отображением с обеих сторон
+  const rail=new THREE.MeshStandardMaterial({color:0xb7b8b5,roughness:.65,metalness:.18});// Создаёт материал для профилей потолка с цветом 0xb7b8b5, шероховатостью 0,65 и металличностью 0,18
+  addBox(g,width,.10,length,materials.ceiling,0,height,0,{name:"Подвесной потолок"});// Создаёт основной корпус подвесного потолка толщиной 0,10, шириной width и глубиной length, задаёт ему материал потолка и имя «Подвесной потолок», позицию по центру потолка
+  for(let x=-width/2;x<=width/2+.001;x+=.6)addBox(g,.018,.025,length,rail,x,height-.045,0,{castShadow:false});//  Создаёт горизонтальные профили потолка толщиной 0,018, высотой 0,025 и глубиной length, задаёт им материал профилей и позицию вдоль ширины потолка с шагом 0,6
+  for(let z=-length/2;z<=length/2+.001;z+=.6)addBox(g,width,.025,.018,rail,0,height-.045,z,{castShadow:false});// Создаёт вертикальные профили потолка толщиной 0,018, высотой 0,025 и глубиной width, задаёт им материал профилей и позицию вдоль глубины потолка с шагом 0,6
   // Белые кассеты между профилями
-  for(let x=-width/2+.3;x<width/2;x+=.6)for(let z=-length/2+.3;z<length/2;z+=.6)
-    addBox(g,.565,.012,.565,tile,x,height-.075,z,{castShadow:false});
-  for(const p of lightPositions){
-    const lum=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xffffff,emissiveIntensity:1.4,roughness:.25});
-    addBox(g,.55,.025,.55,materials.frame,p[0],height-.012,p[1],{castShadow:false});
-    addBox(g,.49,.018,.49,lum,p[0],height-.028,p[1],{castShadow:false});
-    const l=new THREE.PointLight(0xfff6e8,.35,5);l.position.set(p[0],height-.2,p[1]);g.add(l);
+  for(let x=-width/2+.3;x<width/2;x+=.6)for(let z=-length/2+.3;z<length/2;z+=.6)// Создаёт белые кассеты между профилями потолка толщиной 0,012, шириной 0,565 и глубиной 0,565, задаёт им материал кассет и позицию в промежутках между профилями с шагом 0,6
+    addBox(g,.565,.012,.565,tile,x,height-.075,z,{castShadow:false}); // Отключает отбрасывание тени для кассет, чтобы они не создавали лишние тени на потолке
+  for(const p of lightPositions){// Для каждой позиции светильника в массиве lightPositions создаёт светильник с заданными координатами
+    const lum=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xffffff,emissiveIntensity:1.4,roughness:.25});// Создаёт материал для светильника с цветом 0xffffff, собственным свечением 0xffffff, интенсивностью свечения 1.4 и шероховатостью 0,25
+    addBox(g,.55,.025,.55,materials.frame,p[0],height-.012,p[1],{castShadow:false});// Создаёт корпус светильника толщиной 0,025, шириной 0,55 и глубиной 0,55, задаёт ему материал рамки и позицию по координатам p[0], height - 0,012, p[1], отключает отбрасывание тени
+    addBox(g,.49,.018,.49,lum,p[0],height-.028,p[1],{castShadow:false});// Создаёт светящуюся панель светильника толщиной 0,018, шириной 0,49 и глубиной 0,49, задаёт ей материал светильника и позицию по координатам p[0], height - 0,028, p[1], отключает отбрасывание тени
+    const l=new THREE.PointLight(0xfff6e8,.35,5);l.position.set(p[0],height-.2,p[1]);g.add(l);// Создаёт точечный светильник с цветом 0xfff6e8, интенсивностью 0,35 и радиусом 5, задаёт ему позицию ниже корпуса светильника и добавляет его в группу объектов
   }
-  parent.add(g);return g;
+  parent.add(g);return g;// Устанавливает позицию группы объектов потолка, добавляет её в родительский объект, возвращает созданную группу объектов
 }
 
-export function createFrostedGlassPanel(parent,w,h,x,y,z,rotation=0) {
-  const g=createGlassPanel(parent,w,h,.075,x,y,z,rotation);
-  const frost=new THREE.MeshStandardMaterial({color:0xdce3e3,transparent:true,opacity:.42,roughness:.45,metalness:.05});
+export function createFrostedGlassPanel(parent,w,h,x,y,z,rotation=0) {// Создаёт функцию для построения матовой стеклянной панели с заданными размерами, координатами и углом поворота
+  const g=createGlassPanel(parent,w,h,.075,x,y,z,rotation);// Создаёт стеклянную панель с заданными размерами, координатами и углом поворота, используя функцию createGlassPanel
+  const frost=new THREE.MeshStandardMaterial({color:0xdce3e3,transparent:true,opacity:.42,roughness:.45,metalness:.05});// Создаёт материал для матовой поверхности панели с цветом 0xdce3e3, прозрачностью, степенью прозрачности 0,42, шероховатостью 0,45 и металличностью 0,05
   // Abstract geometric frosted strips, inspired by the real glass graphics.
-  for(let i=0;i<5;i++){
-    const bar=addBox(g,w*.72,.045,.012,frost,0,-h*.28+i*h*.14,.055,{castShadow:false});
-    bar.rotation.z=(i%2===0?.55:-.55);
+  for(let i=0;i<5;i++){// Создаёт пять абстрактных геометрических матовых полос на панели, вдохновленных реальной графикой на стекле
+    const bar=addBox(g,w*.72,.045,.012,frost,0,-h*.28+i*h*.14,.055,{castShadow:false});// Создаёт полоску толщиной 0,012, шириной w * 0,72 и высотой 0,045, задаёт ей материал матовой поверхности и позицию по координатам 0, -h * 0,28 + i * h * 0,14, 0,055, отключает отбрасывание тени
+    bar.rotation.z=(i%2===0?.55:-.55);//  Поворачивает полоску на угол 0,55 радиан, если индекс i четный, и на угол -0,55 радиан, если индекс i нечетный
   }
-  return g;
+  return g;// Возвращает созданную группу объектов матовой стеклянной панели, чтобы дальше с ней можно было работать
 }
 
-export function createWaterDispenser(parent,x,z) {
-  const g=new THREE.Group();
-  const body=new THREE.MeshStandardMaterial({color:0x777b7c,roughness:.55});
-  const bottle=new THREE.MeshPhysicalMaterial({color:0x168bc0,transparent:true,opacity:.55,roughness:.18});
-  addBox(g,.42,.82,.42,body,0,.41,0);
-  const jug=new THREE.Mesh(new THREE.CylinderGeometry(.16,.20,.48,24),bottle);jug.position.y=1.06;g.add(jug);
-  g.position.set(x,0,z);parent.add(g);return g;
+export function createWaterDispenser(parent,x,z) {// Создаёт функцию для построения кулера с водой с заданными координатами
+  const g=new THREE.Group();// Создаёт группу объектов для кулера с водой
+  const body=new THREE.MeshStandardMaterial({color:0x777b7c,roughness:.55});//  Создаёт материал для корпуса кулера с водой с цветом 0x777b7c и шероховатостью 0,55
+  const bottle=new THREE.MeshPhysicalMaterial({color:0x168bc0,transparent:true,opacity:.55,roughness:.18});// Создаёт материал для бутылки с водой с цветом 0x168bc0, прозрачностью, степенью прозрачности 0,55 и шероховатостью 0,18
+  addBox(g,.42,.82,.42,body,0,.41,0);// Создаёт корпус кулера с водой толщиной 0,42, шириной 0,82 и глубиной 0,42, задаёт ему материал корпуса и позицию по центру кулера
+  const jug=new THREE.Mesh(new THREE.CylinderGeometry(.16,.20,.48,24),bottle);jug.position.y=1.06;g.add(jug);// Создаёт бутылку с водой в виде цилиндра с радиусом 0,16 у основания, радиусом 0,20 у верха, высотой 0,48 и сегментами 24, задаёт ей материал бутылки и позицию по центру кулера
+  g.position.set(x,0,z);parent.add(g);return g;// Устанавливает позицию группы объектов кулера с водой, добавляет её в родительский объект, возвращает созданную группу объектов
 }
